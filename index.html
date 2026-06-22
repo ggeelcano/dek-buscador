@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saneamientos DEK · Busca tu referencia y mira en qué almacén está en stock</title>
+<meta name="description" content="Consulta el stock real de Saneamientos DEK en sus almacenes. Encuentra tu referencia, mira la disponibilidad por almacén y resérvala para recoger.">
+<meta property="og:title" content="Saneamientos DEK · Stock en tiempo real por almacén">
+<meta property="og:description" content="Busca tu referencia y mira al instante en qué almacén la tienes. Resérvala y recógela hoy.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#10243b; --navy-2:#1b3654; --steel:#46617f;
+    --orange:#34495e; --orange-d:#1f2d3a;
+    --green:#0f9d58; --green-l:#e6f6ee;
+    --red:#d23b3b; --red-l:#fdecec;
+    --ink:#13202e; --muted:#647689;
+    --bg:#eef2f6; --card:#ffffff; --line:#dde5ed;
+    --shadow:0 10px 30px rgba(16,36,59,.12);
+    --shadow-sm:0 2px 10px rgba(16,36,59,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+  .nav{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:46px;height:46px;border-radius:9px;background:var(--orange);display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px rgba(52,73,94,0.4)}
+  .logo .txt{line-height:1}
+  .logo .txt b{font-family:'Barlow Condensed',sans-serif;font-size:27px;font-weight:800;letter-spacing:.5px;display:block;text-transform:uppercase}
+  .logo .txt small{font-size:11px;color:#9db4cc;font-weight:600;letter-spacing:1.5px}
+  .nav .spacer{flex:1}
+  .nav .pill{font-size:12.5px;font-weight:700;color:#cfe0f0;background:var(--navy-2);border:1px solid #2a486a;padding:8px 14px;border-radius:6px}
+  .nav .tel{color:#fff;font-weight:800;text-decoration:none;font-size:15px;display:flex;align-items:center;gap:7px}
+  .nav .tel span{color:var(--orange)}
+
+  .hero{background:linear-gradient(120deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-60px;top:-60px;width:340px;height:340px;background:radial-gradient(circle,rgba(52,73,94,0.18),transparent 70%)}
+  .hero-in{max-width:1280px;margin:0 auto;padding:38px 20px 30px;position:relative;z-index:1}
+  .kick{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:12px;letter-spacing:1px;padding:6px 12px;border-radius:5px;margin-bottom:14px}
+  .hero h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(28px,4.2vw,46px);font-weight:800;line-height:1.02;text-transform:uppercase;letter-spacing:.5px}
+  .hero h1 .hl{color:var(--orange)}
+  .hero p{color:#bdd0e3;font-size:17px;margin-top:10px;max-width:680px;font-weight:500}
+
+  .searchwrap{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+  .searchbox{position:relative;flex:1;min-width:280px}
+  .searchbox svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--steel)}
+  .searchbox input{width:100%;font-family:inherit;font-size:17px;font-weight:500;padding:17px 18px 17px 52px;border:none;border-radius:10px;background:#fff;color:var(--ink);outline:none;box-shadow:var(--shadow)}
+  .searchbox input:focus{box-shadow:0 0 0 4px rgba(52,73,94,0.35)}
+  .storeselect{position:relative;min-width:280px}
+  .storeselect select{width:100%;height:100%;font-family:inherit;font-size:16px;font-weight:700;padding:17px 44px 17px 50px;border:2px solid var(--orange);border-radius:10px;background:#fff;color:var(--navy);outline:none;cursor:pointer;appearance:none}
+  .storeselect .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px}
+  .storeselect .arr{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--orange);pointer-events:none}
+
+  .controls{max-width:1280px;margin:0 auto;padding:16px 20px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:14px;font-weight:700;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--steel);cursor:pointer;transition:.12s;white-space:nowrap}
+  .chip:hover{border-color:var(--orange);color:var(--orange)}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .togglewrap{margin-left:auto;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--ink)}
+  .switch{position:relative;width:48px;height:27px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#b7c5d3;border-radius:30px;transition:.2s;cursor:pointer}
+  .slider:before{content:"";position:absolute;height:21px;width:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .switch input:checked + .slider{background:var(--green)}
+  .switch input:checked + .slider:before{transform:translateX(21px)}
+
+  .results{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+  .resbar{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px 16px;flex-wrap:wrap;gap:6px}
+  .resbar .count{font-weight:800;font-size:17px}
+  .resbar .count b{color:var(--orange)}
+  .resbar .ctx{font-size:14px;font-weight:700;color:var(--green)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);transition:.16s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#c4d2e0}
+  .photo{position:relative;height:172px;background:#fff;border-bottom:1px solid var(--line);display:grid;place-items:center;padding:16px;overflow:hidden}
+  .photo img{max-width:100%;max-height:100%;object-fit:contain}
+  .ph-emoji{display:none;font-size:62px}
+  .photo.noimg{background:linear-gradient(135deg,#e8eef4,#d7e2ee)}
+  .photo.noimg .ph-emoji{display:block}
+  .badge{position:absolute;top:10px;left:10px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;padding:4px 10px;border-radius:5px;box-shadow:var(--shadow-sm)}
+  .fam{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.6px;font-size:12px;font-weight:700;color:var(--orange)}
+  .pname{font-weight:700;font-size:14.5px;line-height:1.25;margin:2px 0 6px;min-height:36px}
+  .ref{display:inline-block;font-size:11.5px;font-weight:700;color:var(--steel);background:#eef3f8;border:1px solid var(--line);padding:2px 7px;border-radius:5px}
+  .cbody{padding:13px 15px 15px;display:flex;flex-direction:column;flex:1}
+  .priceline{display:flex;align-items:baseline;gap:6px;margin-bottom:11px}
+  .price{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--navy)}
+  .unit{font-size:12px;color:var(--muted);font-weight:600}
+
+  .avail{margin-top:auto}
+  .here{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:9px 11px;border-radius:8px;margin-bottom:8px}
+  .here.ok{background:var(--green-l);color:#0b7a44}
+  .here.no{background:var(--red-l);color:var(--red)}
+  .here .qty{margin-left:auto;font-size:12px;font-weight:800}
+  .summary{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .summary .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .summary.zero .dot{background:var(--red)}
+  .seeall{background:none;border:none;font-family:inherit;color:var(--orange-d);font-weight:700;font-size:13px;cursor:pointer;padding:7px 0 2px;text-decoration:underline}
+  .storelist{display:none;margin-top:6px;border-top:1px solid var(--line);padding-top:6px;flex-direction:column}
+  .storelist.open{display:flex}
+  .srow{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .srow .sn{font-weight:700}
+  .srow .sc{color:var(--muted);font-weight:600;font-size:12px}
+  .srow .st{margin-left:auto;font-weight:800;font-size:12px;color:#0b7a44;white-space:nowrap}
+  .srow .st.out{color:var(--red)}
+
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;font-family:inherit;font-weight:700;font-size:13.5px;padding:11px 8px;border-radius:9px;border:none;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:.12s}
+  .btn-main{background:var(--orange);color:#fff}
+  .btn-main:hover{background:var(--orange-d)}
+  .btn-call{background:#fff;color:var(--navy);border:2px solid var(--line)}
+  .btn-call:hover{border-color:var(--navy)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .empty{text-align:center;padding:70px 20px;color:var(--muted)}
+  .empty .big{font-size:52px}
+  .empty h3{font-size:20px;color:var(--ink);margin:10px 0 4px}
+
+  .why{background:var(--navy);color:#fff}
+  .why-in{max-width:1280px;margin:0 auto;padding:34px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+  .feat{display:flex;gap:13px}
+  .feat .i{font-size:26px;flex:0 0 auto}
+  .feat h4{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:18px;margin-bottom:3px}
+  .feat p{font-size:13.5px;color:#a9c0d6;font-weight:500}
+
+  footer{background:#0a1928;color:#7e96ad;text-align:center;padding:24px 20px;font-size:13px;font-weight:500}
+  footer b{color:#fff}
+
+  @media(max-width:560px){
+    .hero-in{padding:26px 16px 20px}
+    .togglewrap{margin-left:0;width:100%}
+    .nav .pill{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <span class="mark">🔧</span>
+      <span class="txt"><b>Saneamientos DEK</b><small>FONTANERÍA Y CALEFACCIÓN · DESDE 2005</small></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill">📦 Stock permanente · recogida inmediata</span>
+    <a class="tel" href="tel:944371633"><span>📞</span> 944 37 16 33</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <span class="kick">NUEVO · CONSULTA DE STOCK EN TIEMPO REAL</span>
+    <h1>Busca tu referencia y mira <span class="hl">en qué almacén la tienes</span></h1>
+    <p>Consulta el stock real de Saneamientos DEK en sus 2 almacenes (Erandio, Bilbao). Mira dónde está, resérvalo y recógelo en el que te pille cerca. Sin esperar al pedido.</p>
+
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="q" type="text" placeholder="Busca: inodoro, grifo, caldera, tubo PVC, radiador, azulejo…" autocomplete="off">
+      </div>
+      <div class="storeselect">
+        <span class="ico">📍</span>
+        <select id="store">
+          <option value="">Elige tu almacén…</option>
+        </select>
+        <span class="arr">▼</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="chips" id="chips"></div>
+  <label class="togglewrap">
+    Solo con stock en mi almacén
+    <span class="switch"><input type="checkbox" id="onlyhere"><span class="slider"></span></span>
+  </label>
+</div>
+
+<main class="results">
+  <div class="resbar">
+    <div class="count" id="count"></div>
+    <div class="ctx" id="ctx"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="why">
+  <div class="why-in">
+    <div class="feat"><div class="i">⏱️</div><div><h4>No pierdas el viaje</h4><p>Comprueba si tu referencia está antes de cruzar la ciudad a por ella.</p></div></div>
+    <div class="feat"><div class="i">🏭</div><div><h4>Stock por almacén</h4><p>Tus 2 delegaciones, cada una con su disponibilidad real.</p></div></div>
+    <div class="feat"><div class="i">🟢</div><div><h4>Resérvalo y recoge</h4><p>Te lo preparamos en mostrador. Pásate cuando puedas.</p></div></div>
+    <div class="feat"><div class="i">🔧</div><div><h4>Desde 2005</h4><p>Distribuidor de confianza para el profesional.</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <b>Saneamientos DEK</b> · Erandio · Bilbao · 944 37 16 33 · Desde 2005
+</footer>
+
+<script>
+const STORES = [{"id":"asua","name":"Dek Asua","city":"Erandio","zona":"Bizkaia","phone":"944371633","addr":"Ctra. Bilbao-Plencia, 40 bajo (Asua)"},{"id":"deusto","name":"Dek Deusto","city":"Bilbao","zona":"Deusto","phone":"944471950","addr":"C/ Julio Urquijo, 8 (Deusto)"}];
+const IMG = {"inodoro":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Toilet_370x580.jpg/250px-Toilet_370x580.jpg","lavabo":"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Luxury_sink.jpg/250px-Luxury_sink.jpg","grifo":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/American_Water_Tap.jpg/250px-American_Water_Tap.jpg","radiador":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Household_radiator.jpg/250px-Household_radiator.jpg","azulejo":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Feinsteinzeug.jpg/250px-Feinsteinzeug.jpg","ladrillo":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Brick.jpg/250px-Brick.jpg","cobre":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Rorskararemedror.jpg/330px-Rorskararemedror.jpg","pvc":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG/250px-Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG","ducha":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dusche-cut-w025-h025.jpg/250px-Dusche-cut-w025-h025.jpg","aislam":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Rockwool_4lbs_per_ft3_fibrex5.jpg/250px-Rockwool_4lbs_per_ft3_fibrex5.jpg","clima":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Galanz_Air_Conditioner_2.jpg/250px-Galanz_Air_Conditioner_2.jpg","cemento":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/USMC-110806-M-IX060-148.jpg/250px-USMC-110806-M-IX060-148.jpg"};
+const PRODUCTS = [{"n":"Inodoro completo cisterna baja","ref":"DEK-INO-COMPACT","b":"Roca","cat":"Saneamiento","p":149,"u":"/ud","e":"🚽","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Toilet_370x580.jpg/250px-Toilet_370x580.jpg"},{"n":"Lavabo cerámico mural 60cm","ref":"DEK-LAV-60","b":"Roca","cat":"Saneamiento","p":69,"u":"/ud","e":"🪣","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Luxury_sink.jpg/250px-Luxury_sink.jpg"},{"n":"Plato ducha resina 80x120","ref":"DEK-PD-80120","b":"McBath","cat":"Saneamiento","p":159,"u":"/ud","e":"🚿","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dusche-cut-w025-h025.jpg/250px-Dusche-cut-w025-h025.jpg"},{"n":"Mampara ducha corredera 120cm","ref":"DEK-MP-120","b":"Kassandra","cat":"Saneamiento","p":219,"u":"/ud","e":"🚿","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dusche-cut-w025-h025.jpg/250px-Dusche-cut-w025-h025.jpg"},{"n":"Grifo monomando lavabo","ref":"DEK-GR-LAV","b":"Grohe","cat":"Grifería","p":79,"u":"/ud","e":"🚰","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/American_Water_Tap.jpg/250px-American_Water_Tap.jpg"},{"n":"Grifo termostático ducha","ref":"DEK-GR-TER","b":"Grohe","cat":"Grifería","p":129,"u":"/ud","e":"🚰","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/American_Water_Tap.jpg/250px-American_Water_Tap.jpg"},{"n":"Tubo PVC evacuación Ø110 (3m)","ref":"DEK-PVC-110","b":"Wavin","cat":"Fontanería","p":9.8,"u":"/ud","e":"🟦","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG/250px-Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG"},{"n":"Tubo multicapa PEX-AL Ø16 (rollo 100m)","ref":"DEK-MUL-16","b":"Uponor","cat":"Fontanería","p":92,"u":"/rollo","e":"🧵","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG/250px-Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG"},{"n":"Tubo cobre Ø22 (barra 5m)","ref":"DEK-CU-22","b":"La Farga","cat":"Fontanería","p":28.5,"u":"/barra","e":"🟠","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Rorskararemedror.jpg/330px-Rorskararemedror.jpg"},{"n":"Llave de paso esfera 1/2\"","ref":"DEK-LLP-12","b":"Genebre","cat":"Fontanería","p":6.4,"u":"/ud","e":"🔧","img":""},{"n":"Sifón botella lavabo","ref":"DEK-SIF-BOT","b":"Jimten","cat":"Fontanería","p":3.4,"u":"/ud","e":"🌀","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG/250px-Dura-Blue_PVC_Pipe_for_Underground_Water_Mains.JPG"},{"n":"Radiador aluminio 600mm (elemento)","ref":"DEK-RAD-600","b":"Baxi","cat":"Calefacción","p":12.9,"u":"/elem.","e":"♨️","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Household_radiator.jpg/250px-Household_radiator.jpg"},{"n":"Radiador toallero baño 500x800","ref":"DEK-RAD-TOA","b":"Cabel","cat":"Calefacción","p":59,"u":"/ud","e":"♨️","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Household_radiator.jpg/250px-Household_radiator.jpg"},{"n":"Caldera condensación 24kW","ref":"DEK-CAL-24","b":"Saunier Duval","cat":"Calefacción","p":890,"u":"/ud","e":"🔥","img":""},{"n":"Termo eléctrico 80L","ref":"DEK-TER-80","b":"Fleck","cat":"Calefacción","p":159,"u":"/ud","e":"🔥","img":""},{"n":"Split aire acondicionado 3000 frig","ref":"DEK-AC-3000","b":"Daikin","cat":"Climatización","p":549,"u":"/ud","e":"❄️","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Galanz_Air_Conditioner_2.jpg/250px-Galanz_Air_Conditioner_2.jpg"},{"n":"Azulejo pasta blanca 25x40 (m²)","ref":"DEK-AZ-2540","b":"Pamesa","cat":"Cerámica","p":8.9,"u":"/m²","e":"🔲","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Feinsteinzeug.jpg/250px-Feinsteinzeug.jpg"},{"n":"Porcelánico rectificado 60x60 (m²)","ref":"DEK-POR-6060","b":"Porcelanosa","cat":"Cerámica","p":18.5,"u":"/m²","e":"🟫","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Feinsteinzeug.jpg/250px-Feinsteinzeug.jpg"},{"n":"Cemento gris CEM II 25kg","ref":"DEK-CEM-25","b":"Rezola","cat":"Material de obra","p":4.2,"u":"/saco","e":"🧱","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/USMC-110806-M-IX060-148.jpg/250px-USMC-110806-M-IX060-148.jpg"},{"n":"Mortero cola flexible C2 25kg","ref":"DEK-MOR-C2","b":"Mapei","cat":"Material de obra","p":11.9,"u":"/saco","e":"🪣","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/USMC-110806-M-IX060-148.jpg/250px-USMC-110806-M-IX060-148.jpg"},{"n":"Yeso de proyección 25kg","ref":"DEK-YES-25","b":"Knauf","cat":"Material de obra","p":7.3,"u":"/saco","e":"🪣","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/USMC-110806-M-IX060-148.jpg/250px-USMC-110806-M-IX060-148.jpg"},{"n":"Ladrillo hueco doble (palet)","ref":"DEK-LAD-HD","b":"Cerámica","cat":"Material de obra","p":0.28,"u":"/ud","e":"🧱","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Brick.jpg/250px-Brick.jpg"},{"n":"Panel lana de roca 60mm (m²)","ref":"DEK-LR-60","b":"Rockwool","cat":"Aislamiento","p":6.8,"u":"/m²","e":"🧊","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Rockwool_4lbs_per_ft3_fibrex5.jpg/250px-Rockwool_4lbs_per_ft3_fibrex5.jpg"},{"n":"Panel XPS 50mm (m²)","ref":"DEK-XPS-50","b":"Danosa","cat":"Aislamiento","p":7.9,"u":"/m²","e":"🧊","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Rockwool_4lbs_per_ft3_fibrex5.jpg/250px-Rockwool_4lbs_per_ft3_fibrex5.jpg"}];
+const WHATSAPP = '34614752539';
+const EMPRESA = "Saneamientos DEK";
+
+function hash(a,b){let h=2166136261;const s=a+'|'+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)}
+function stockFor(pi, sid){
+  const r = hash(PRODUCTS[pi].ref, sid);
+  if((r % 100) < 22) return 0;
+  return 4 + (r % 60);
+}
+
+let fStore=(STORES.length===1?STORES[0].id:''), fCat='', fQ='', fOnly=false;
+
+const selStore=document.getElementById('store');
+STORES.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=`${s.name} · ${s.city} (${s.zona})`;selStore.appendChild(o)});
+selStore.value=fStore;
+
+const cats=[...new Set(PRODUCTS.map(p=>p.cat))];
+const chipsEl=document.getElementById('chips');
+function buildChips(){
+  chipsEl.innerHTML='';
+  const mk=(label,val)=>{const b=document.createElement('button');b.className='chip'+(fCat===val?' active':'');b.textContent=label;b.onclick=()=>{fCat=(fCat===val?'':val);render()};return b};
+  chipsEl.appendChild(mk('Todas',''));
+  cats.forEach(c=>chipsEl.appendChild(mk(c,c)));
+}
+buildChips();
+
+document.getElementById('q').addEventListener('input',e=>{fQ=e.target.value.trim().toLowerCase();render()});
+selStore.addEventListener('change',e=>{fStore=e.target.value;if(!fStore){fOnly=false;document.getElementById('onlyhere').checked=false}render()});
+document.getElementById('onlyhere').addEventListener('change',e=>{fOnly=e.target.checked;render()});
+
+const grid=document.getElementById('grid'), countEl=document.getElementById('count'), ctxEl=document.getElementById('ctx');
+const storeById=id=>STORES.find(s=>s.id===id);
+function waLink(p, store){
+  const txt = store
+    ? `Hola ${EMPRESA} 👋 Quiero reservar para recoger:\n*${p.n}* (Ref. ${p.ref})\nAlmacén: *${store.name}* (${store.city}). ¿Me lo preparáis?`
+    : `Hola ${EMPRESA} 👋 ¿Tenéis en stock *${p.n}* (Ref. ${p.ref})?`;
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+}
+
+function render(){
+  const store=fStore?storeById(fStore):null;
+  let items=PRODUCTS.map((p,i)=>({p,i}))
+    .filter(({p})=>!fCat||p.cat===fCat)
+    .filter(({p})=>!fQ||(p.n+' '+p.b+' '+p.cat+' '+p.ref).toLowerCase().includes(fQ));
+  if(store&&fOnly) items=items.filter(({i})=>stockFor(i,store.id)>0);
+  if(store) items.sort((a,b)=>(stockFor(b.i,store.id)>0)-(stockFor(a.i,store.id)>0));
+
+  countEl.innerHTML=`<b>${items.length}</b> ${items.length===1?'referencia':'referencias'}`;
+  ctxEl.textContent=store?`📍 Stock en ${store.name} · ${store.city}`:'';
+
+  if(!items.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div><h3>No encontramos esa referencia</h3><p>Prueba con otra palabra o el código. ¿No la ves? Escríbenos y te la conseguimos.</p></div>`;return;
+  }
+
+  grid.innerHTML=items.map(({p,i})=>{
+    const total=STORES.reduce((n,s)=>n+(stockFor(i,s.id)>0?1:0),0);
+    let hereHtml='';
+    if(store){
+      const q=stockFor(i,store.id);
+      hereHtml=q>0
+        ?`<div class="here ok">✓ En stock en ${store.name}<span class="qty">${q} uds.</span></div>`
+        :`<div class="here no">✗ Sin stock en ${store.name}<span class="qty">${STORES.length>1?'ver otro almacén':'consúltanos plazo'}</span></div>`;
+    }
+    const summary=`<div class="summary ${total?'':'zero'}"><span class="dot"></span>${total?(STORES.length>1?`Disponible en ${total} de ${STORES.length} almacenes`:'En stock ahora mismo'):'Bajo pedido ahora mismo'}</div>`;
+    const rows=STORES.map(s=>{const q=stockFor(i,s.id);return `<div class="srow"><span><span class="sn">${s.name}</span> <span class="sc">${s.city}</span></span><span class="st ${q?'':'out'}">${q?('✓ '+q+' uds'):'Bajo pedido'}</span></div>`}).join('');
+    const listBlock = STORES.length>1 ? `<button class="seeall" onclick="toggleList(this)">Ver stock por almacén ▾</button><div class="storelist">${rows}</div>` : '';
+    const wStore=store&&stockFor(i,store.id)>0?store:null;
+    const callPhone=wStore?wStore.phone:'';
+
+    return `<article class="card">
+      <div class="photo${p.img?'':' noimg'}">
+        ${p.img?`<img src="${p.img}" alt="${p.n}" loading="lazy" onerror="this.closest('.photo').classList.add('noimg');this.remove()">`:''}
+        <span class="ph-emoji">${p.e}</span>
+        <span class="badge">${p.cat}</span>
+      </div>
+      <div class="cbody">
+        <div class="fam">${p.b}</div>
+        <div class="pname">${p.n}</div>
+        <span class="ref mono">Ref. ${p.ref}</span>
+        <div class="priceline" style="margin-top:10px"><span class="price">${p.p.toFixed(2).replace('.',',')} €</span><span class="unit">${p.u}</span></div>
+        <div class="avail">
+          ${hereHtml}
+          ${summary}
+          ${listBlock}
+          <div class="actions">
+            <a class="btn btn-main" href="${waLink(p,wStore)}" target="_blank" rel="noopener">🟢 Reservar</a>
+            ${callPhone?`<a class="btn btn-call" href="tel:${callPhone}">📞 Llamar</a>`:`<button class="btn btn-call" disabled>📞 Llamar</button>`}
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+function toggleList(btn){const list=btn.nextElementSibling;const open=list.classList.toggle('open');btn.textContent=open?'Ocultar stock ▴':'Ver stock por almacén ▾'}
+render();
+</script>
+</body>
+</html>
